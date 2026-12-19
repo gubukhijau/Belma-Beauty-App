@@ -4,7 +4,6 @@ import { ShieldCheck, Cloud, Loader2 } from 'lucide-react';
 import { useStore } from '../context/StoreContext';
 import { IMG_HERO_RITUAL } from '../data/seedData';
 import { SafeImage } from '../components/SafeImage';
-import { BOOTSTRAP_DEVELOPER_EMAIL } from '../lib/firebase';
 
 export const AuthPage: React.FC = () => {
   const { db, signInWithGoogle } = useStore();
@@ -108,16 +107,19 @@ export const AuthPage: React.FC = () => {
             </button>
           </div>
 
-          <div className="mt-8 pt-6 border-t border-[#EFE3D8] space-y-3">
+          <div className="mt-8 pt-6 border-t border-[#EFE3D8] space-y-2.5">
             <div className="flex items-center gap-2 text-xs font-semibold text-[#352A25]">
               <ShieldCheck className="w-4 h-4 text-[#E87932]" />
-              <span>Sistem Hak Akses Multi-Role Otomatis</span>
+              <span>Kebijakan &amp; Privasi</span>
             </div>
-            <ul className="space-y-2 text-xs text-[#5A4941] leading-relaxed">
-              <li>• Pengguna baru otomatis terdaftar sebagai <strong>Pelanggan</strong> dan dapat mengajukan akun Reseller di halaman Profil.</li>
-              <li>• Akun <strong>Developer</strong> utama (<span className="font-mono text-[#352A25]">{BOOTSTRAP_DEVELOPER_EMAIL}</span>) otomatis mendapat akses penuh untuk mengatur role Owner, Admin, dan Reseller.</li>
-              <li>• Seluruh produk, pesanan, chat, resi, laporan, dan pengaturan CMS disimpan aman di Cloud Firestore.</li>
-            </ul>
+            <p className="text-xs text-[#5A4941] leading-relaxed">
+              Dengan melanjutkan masuk menggunakan Google, Anda menyetujui Syarat &amp; Ketentuan serta Kebijakan Privasi {db.settings.storeName}. {db.settings.privacyPolicy}
+            </p>
+            {db.settings.termsAndConditions && (
+              <p className="text-[11px] text-[#7C6A60] leading-relaxed">
+                {db.settings.termsAndConditions}
+              </p>
+            )}
           </div>
         </div>
       </div>
