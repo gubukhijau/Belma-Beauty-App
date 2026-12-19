@@ -4,10 +4,11 @@ import { useStore } from '../context/StoreContext';
 import { Banner, CmsSettings } from '../types/commerce';
 import { SafeImage } from '../components/SafeImage';
 import { readFileAsDataURL } from '../utils/format';
+import { IMG_HERO_RITUAL } from '../data/seedData';
 
 export const CmsSettingsPage: React.FC = () => {
   const { db, updateCmsSettings, saveBanner, deleteBanner } = useStore();
-  const [tab, setTab] = useState<'store' | 'banners' | 'payments' | 'policies'>('store');
+  const [tab, setTab] = useState<'store' | 'login' | 'banners' | 'payments' | 'policies'>('store');
   const [settings, setSettings] = useState<CmsSettings>(db.settings);
 
   useEffect(() => {
@@ -24,7 +25,13 @@ export const CmsSettingsPage: React.FC = () => {
 
   const handleSaveSettings = (e: React.FormEvent) => {
     e.preventDefault();
-    updateCmsSettings({ ...settings, logoUrl: settings.logoUrl ?? '' });
+    updateCmsSettings({
+      ...settings,
+      logoUrl: settings.logoUrl ?? '',
+      loginImageUrl: settings.loginImageUrl ?? '',
+      loginTitle: settings.loginTitle ?? '',
+      loginDescription: settings.loginDescription ?? '',
+    });
   };
 
   const handleLogoUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -32,6 +39,14 @@ export const CmsSettingsPage: React.FC = () => {
     if (!f) return;
     const url = await readFileAsDataURL(f, 480, 0.85, true);
     setSettings((prev) => ({ ...prev, logoUrl: url }));
+    e.target.value = '';
+  };
+
+  const handleLoginImageUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const f = e.target.files?.[0];
+    if (!f) return;
+    const url = await readFileAsDataURL(f, 900, 0.78);
+    setSettings((prev) => ({ ...prev, loginImageUrl: url }));
     e.target.value = '';
   };
 
@@ -78,6 +93,7 @@ export const CmsSettingsPage: React.FC = () => {
       <div className="flex items-center gap-2 overflow-x-auto no-scrollbar">
         {([
           ['store', 'Identitas & Kontak'],
+          ['login', 'Halaman Login'],
           ['banners', `Banner (${db.banners.length})`],
           ['payments', 'Pembayaran & Ekspedisi'],
           ['policies', 'Kebijakan & Legal'],
@@ -228,6 +244,99 @@ export const CmsSettingsPage: React.FC = () => {
           >
             Simpan Pengaturan Toko
           </button>
+        </form>
+      )}
+
+      {tab === 'login' && (
+        <form
+          onSubmit={handleSaveSettings}
+          className="grid grid-cols-1 md:grid-cols-12 gap-5 items-start"
+        >
+          {/* Live Preview */}
+          <div className="md:col-span-5 rounded-3xl overflow-hidden bg-[#FFF8F2] border border-[#EFE3D8] relative min-h-[340px]">
+            <SafeImage
+              src={settings.loginImageUrl || IMG_HERO_RITUAL}
+              alt={settings.loginTitle || settings.storeName}
+              className="w-full h-full object-cover absolute inset-0"
+            />
+            <div className="relative min-h-[340px] bg-gradient-to-t from-[#352A25]/82 via-[#352A25]/25 to-transparent p-6 flex flex-col justify-end text-[#FFFCF9]">
+              <p className="text-xs tracking-wide text-[#F8E5D9]">{settings.storeName}</p>
+              <h2 className="font-editorial text-2xl font-semibold mt-1 leading-tight">
+                {settings.loginTitle || settings.heroHeading}
+              </h2>
+              <p className="mt-2 text-xs text-[#FFF8F2]/85 leading-relaxed">
+                {settings.loginDescription ||
+                  'Platform e-commerce kecantikan & CMS multi-role dengan database Cloud Firestore yang tersinkronisasi di seluruh perangkat.'}
+              </p>
+            </div>
+          </div>
+
+          {/* Editor Fields */}
+          <div className="md:col-span-7 rounded-3xl bg-[#FFF8F2] border border-[#EFE3D8] p-5 md:p-6 space-y-4">
+            <div>
+              <h2 className="font-editorial text-lg font-semibold text-[#352A25]">
+                Pengaturan Tampilan Halaman Login
+              </h2>
+              <p className="text-xs text-[#7C6A60] mt-0.5">
+                Hanya dapat diubah oleh Owner &amp; Developer. Perubahan langsung tampil di halaman masuk.
+              </p>
+            </div>
+
+            <div className="space-y-2">
+              <label className="block text-xs font-medium text-[#5A4941]">Gambar Utama Halaman Login</label>
+              <div className="flex flex-wrap items-center gap-2">
+                <label className="inline-flex items-center gap-2 min-h-[40px] px-4 rounded-xl bg-[#FFFCF9] border border-[#E7D6C8] text-xs font-semibold text-[#352A25] cursor-pointer hover:bg-[#F8E5D9] transition">
+                  <Upload className="w-3.5 h-3.5 text-[#E87932]" />
+                  <span>{settings.loginImageUrl ? 'Ganti Gambar Login' : 'Unggah Gambar Login'}</span>
+                  <input
+                    type="file"
+                    accept="image/png,image/jpeg,image/webp"
+                    onChange={handleLoginImageUpload}
+                    className="hidden"
+                  />
+                </label>
+                {settings.loginImageUrl && (
+                  <button
+                    type="button"
+                    onClick={() => setSettings((prev) => ({ ...prev, loginImageUrl: '' }))}
+                    className="inline-flex items-center gap-1.5 min-h-[40px] px-3 rounded-xl text-xs font-medium text-[#C53D3D] hover:bg-[#FDECEC] transition"
+                  >
+                    <Trash2 className="w-3.5 h-3.5" />
+                    <span>Gunakan Default</span>
+                  </button>
+                )}
+              </div>
+            </div>
+
+            <div>
+              <label className="block text-xs font-medium text-[#5A4941] mb-1">Judul Halaman Login</label>
+              <input
+                type="text"
+                value={settings.loginTitle ?? ''}
+                onChange={(e) => setSettings({ ...settings, loginTitle: e.target.value })}
+                placeholder={settings.heroHeading || 'Discover Beauty'}
+                className="w-full min-h-[44px] px-3.5 rounded-xl bg-[#FFFCF9] border border-[#E7D6C8] text-sm"
+              />
+            </div>
+
+            <div>
+              <label className="block text-xs font-medium text-[#5A4941] mb-1">Deskripsi Halaman Login</label>
+              <textarea
+                rows={4}
+                value={settings.loginDescription ?? ''}
+                onChange={(e) => setSettings({ ...settings, loginDescription: e.target.value })}
+                placeholder="Platform e-commerce kecantikan & CMS multi-role dengan database Cloud Firestore yang tersinkronisasi di seluruh perangkat."
+                className="w-full p-3 rounded-xl bg-[#FFFCF9] border border-[#E7D6C8] text-sm"
+              />
+            </div>
+
+            <button
+              type="submit"
+              className="min-h-[44px] px-5 rounded-xl bg-[#E87932] text-white text-sm font-semibold hover:bg-[#CC6322]"
+            >
+              Simpan Halaman Login
+            </button>
+          </div>
         </form>
       )}
 

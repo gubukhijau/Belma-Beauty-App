@@ -296,6 +296,9 @@ export interface CourierConfig {
 export interface CmsSettings {
   storeName: string;
   logoUrl?: string;
+  loginImageUrl?: string;
+  loginTitle?: string;
+  loginDescription?: string;
   tagline: string;
   heroHeading: string;
   storeInfo: string;

@@ -33,17 +33,18 @@ export const AuthPage: React.FC = () => {
         {/* Left Visual Showcase */}
         <div className="md:col-span-5 relative min-h-[240px] md:min-h-[540px] bg-[#FFF8F2]">
           <SafeImage
-            src={IMG_HERO_RITUAL}
-            alt="Lumina Beauty Collection"
+            src={db.settings.loginImageUrl || IMG_HERO_RITUAL}
+            alt={db.settings.loginTitle || db.settings.storeName}
             className="w-full h-full object-cover"
           />
           <div className="absolute inset-0 bg-gradient-to-t from-[#352A25]/82 via-[#352A25]/25 to-transparent p-6 md:p-8 flex flex-col justify-end text-[#FFFCF9]">
             <p className="text-xs tracking-wide text-[#F8E5D9]">{db.settings.storeName}</p>
             <h1 className="font-editorial text-2xl md:text-3xl font-semibold mt-1 leading-tight">
-              {db.settings.heroHeading}
+              {db.settings.loginTitle || db.settings.heroHeading}
             </h1>
             <p className="mt-2 text-xs md:text-sm text-[#FFF8F2]/85 leading-relaxed">
-              Platform e-commerce kecantikan &amp; CMS multi-role dengan database Cloud Firestore yang tersinkronisasi di seluruh perangkat.
+              {db.settings.loginDescription ||
+                'Platform e-commerce kecantikan & CMS multi-role dengan database Cloud Firestore yang tersinkronisasi di seluruh perangkat.'}
             </p>
           </div>
         </div>
