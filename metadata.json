@@ -1,0 +1,6 @@
+{
+  "name": "Lumina Beauty — E-Commerce CMS & Multi-Role Commerce",
+  "description": "Aplikasi E-Commerce CMS premium dengan sistem multi-role (Developer, Owner, Admin, Reseller, Pelanggan), manajemen produk, order, pengiriman, chat realtime, keuangan, dan dukungan PWA / Android.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

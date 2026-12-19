@@ -1,0 +1,65 @@
+@import "tailwindcss";
+
+@theme {
+  --font-display: "Fraunces", Georgia, serif;
+  --font-sans: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, monospace;
+
+  --color-cream: #FFF8F2;
+  --color-peach: #F8E5D9;
+  --color-accent: #E87932;
+  --color-accent-dark: #CC6322;
+  --color-canvas: #FFFCF9;
+  --color-espresso: #352A25;
+  --color-muted: #7C6A60;
+  --color-line: #EFE3D8;
+  --color-success: #2F7D57;
+  --color-success-soft: #E9F6EF;
+  --color-danger: #C53D3D;
+  --color-danger-soft: #FDECEC;
+}
+
+@layer base {
+  html {
+    font-family: var(--font-sans);
+    color: #352A25;
+    background-color: #F6EDE4;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  h1, h2, .font-editorial {
+    font-family: var(--font-display);
+    text-wrap: balance;
+  }
+
+  .tabular-nums {
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+/* Safe area insets for Android APK / iOS PWA */
+.pb-safe {
+  padding-bottom: max(0.5rem, env(safe-area-inset-bottom));
+}
+
+.pt-safe {
+  padding-top: env(safe-area-inset-top);
+}
+
+/* Smooth subtle scrollbar hiding for horizontal carousels */
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+/* Respect prefers-reduced-motion */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

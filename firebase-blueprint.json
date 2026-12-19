@@ -1,0 +1,303 @@
+{
+  "entities": {
+    "User": {
+      "title": "User",
+      "description": "Authenticated user profile and RBAC role assignment.",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "email": { "type": "string", "minLength": 3, "maxLength": 160 },
+        "whatsapp": { "type": "string", "maxLength": 30 },
+        "role": { "type": "string", "enum": ["developer", "owner", "admin", "reseller", "customer"] },
+        "status": { "type": "string", "enum": ["active", "inactive"] },
+        "resellerStoreName": { "type": "string", "maxLength": 120 },
+        "resellerSince": { "type": "string", "maxLength": 40 },
+        "photoURL": { "type": "string", "maxLength": 500 },
+        "address": { "type": "object" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "lastLoginAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["name", "email", "role", "status", "createdAt", "lastLoginAt"]
+    },
+    "RoleConfig": {
+      "title": "RoleConfig",
+      "description": "RBAC permission matrix configuration per role.",
+      "type": "object",
+      "properties": {
+        "role": { "type": "string", "enum": ["developer", "owner", "admin", "reseller", "customer"] },
+        "label": { "type": "string", "maxLength": 80 },
+        "description": { "type": "string", "maxLength": 400 },
+        "permissions": { "type": "object" }
+      },
+      "required": ["role", "label", "description", "permissions"]
+    },
+    "Category": {
+      "title": "Category",
+      "description": "Product category for the storefront catalog.",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "slug": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "icon": { "type": "string", "enum": ["Sparkles", "Droplets", "Sun", "Heart", "Flower2", "Gift"] },
+        "description": { "type": "string", "maxLength": 300 },
+        "active": { "type": "boolean" }
+      },
+      "required": ["name", "slug", "icon", "active"]
+    },
+    "Product": {
+      "title": "Product",
+      "description": "Storefront product with normal, reseller, discount, and cost pricing.",
+      "type": "object",
+      "properties": {
+        "sku": { "type": "string", "minLength": 1, "maxLength": 40 },
+        "name": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "categoryId": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "description": { "type": "string", "maxLength": 2000 },
+        "keyIngredients": { "type": "string", "maxLength": 400 },
+        "volume": { "type": "string", "maxLength": 60 },
+        "images": { "type": "array" },
+        "normalPrice": { "type": "number" },
+        "resellerPrice": { "type": "number" },
+        "discountPrice": { "type": "number" },
+        "costPrice": { "type": "number" },
+        "stock": { "type": "number" },
+        "status": { "type": "string", "enum": ["active", "inactive"] },
+        "isFeatured": { "type": "boolean" },
+        "isNewest": { "type": "boolean" },
+        "rating": { "type": "number" },
+        "soldCount": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["sku", "name", "categoryId", "normalPrice", "resellerPrice", "costPrice", "stock", "status", "createdAt"]
+    },
+    "Banner": {
+      "title": "Banner",
+      "description": "Hero slider and special offer promotional banner.",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string", "minLength": 1, "maxLength": 140 },
+        "subtitle": { "type": "string", "maxLength": 400 },
+        "ctaLabel": { "type": "string", "maxLength": 50 },
+        "discountLabel": { "type": "string", "maxLength": 60 },
+        "targetCategoryId": { "type": "string", "maxLength": 80 },
+        "image": { "type": "string", "maxLength": 350000 },
+        "type": { "type": "string", "enum": ["hero", "special"] },
+        "active": { "type": "boolean" },
+        "sortOrder": { "type": "number" }
+      },
+      "required": ["title", "type", "active", "sortOrder"]
+    },
+    "Cart": {
+      "title": "Cart",
+      "description": "Private shopping cart scoped per user UID.",
+      "type": "object",
+      "properties": {
+        "items": { "type": "array" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["items", "updatedAt"]
+    },
+    "Wishlist": {
+      "title": "Wishlist",
+      "description": "Private wishlist scoped per user UID.",
+      "type": "object",
+      "properties": {
+        "productIds": { "type": "array" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["productIds", "updatedAt"]
+    },
+    "Order": {
+      "title": "Order",
+      "description": "Order document containing immutable price snapshots, payment, shipment, and status timeline.",
+      "type": "object",
+      "properties": {
+        "orderNumber": { "type": "string", "minLength": 5, "maxLength": 40 },
+        "userId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "customerName": { "type": "string", "maxLength": 120 },
+        "customerRole": { "type": "string", "enum": ["developer", "owner", "admin", "reseller", "customer"] },
+        "whatsapp": { "type": "string", "maxLength": 30 },
+        "address": { "type": "object" },
+        "notes": { "type": "string", "maxLength": 500 },
+        "items": { "type": "array" },
+        "subtotal": { "type": "number" },
+        "discountAmount": { "type": "number" },
+        "shippingCost": { "type": "number" },
+        "totalAmount": { "type": "number" },
+        "paymentMethod": { "type": "string", "maxLength": 80 },
+        "paymentStatus": { "type": "string", "enum": ["Belum Dibayar", "Menunggu Verifikasi", "Lunas", "Ditolak"] },
+        "paymentProofImage": { "type": "string", "maxLength": 350000 },
+        "status": { "type": "string", "enum": ["Pending", "Menunggu Pembayaran", "Pembayaran Diverifikasi", "Diproses", "Dikemas", "Dikirim", "Selesai", "Dibatalkan"] },
+        "cancelReason": { "type": "string", "maxLength": 400 },
+        "courierName": { "type": "string", "maxLength": 60 },
+        "courierService": { "type": "string", "maxLength": 60 },
+        "trackingNumber": { "type": "string", "maxLength": 80 },
+        "shippingStatus": { "type": "string", "enum": ["Belum Dikirim", "Dijemput Kurir", "Dalam Perjalanan", "Tiba di Tujuan"] },
+        "shipmentHistory": { "type": "array" },
+        "statusHistory": { "type": "array" },
+        "handledByAdminId": { "type": "string", "maxLength": 128 },
+        "handledByAdminName": { "type": "string", "maxLength": 120 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["orderNumber", "userId", "customerName", "customerRole", "items", "subtotal", "totalAmount", "paymentStatus", "status", "shippingStatus", "createdAt", "updatedAt"]
+    },
+    "Conversation": {
+      "title": "Conversation",
+      "description": "Realtime support chat thread scoped to a single customer or reseller.",
+      "type": "object",
+      "properties": {
+        "participantId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "participantName": { "type": "string", "maxLength": 120 },
+        "participantRole": { "type": "string", "enum": ["developer", "owner", "admin", "reseller", "customer"] },
+        "participantWhatsapp": { "type": "string", "maxLength": 30 },
+        "lastMessage": { "type": "string", "maxLength": 300 },
+        "lastMessageAt": { "type": "string", "format": "date-time" },
+        "unreadForAdmin": { "type": "number" },
+        "unreadForParticipant": { "type": "number" }
+      },
+      "required": ["participantId", "participantName", "participantRole", "lastMessage", "lastMessageAt"]
+    },
+    "Message": {
+      "title": "Message",
+      "description": "Individual message inside a customer-admin chat thread.",
+      "type": "object",
+      "properties": {
+        "conversationId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "participantId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "senderId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "senderName": { "type": "string", "maxLength": 120 },
+        "senderRole": { "type": "string", "enum": ["developer", "owner", "admin", "reseller", "customer"] },
+        "text": { "type": "string", "maxLength": 2000 },
+        "imageUrl": { "type": "string", "maxLength": 350000 },
+        "productId": { "type": "string", "maxLength": 80 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "isRead": { "type": "boolean" }
+      },
+      "required": ["conversationId", "participantId", "senderId", "senderName", "senderRole", "createdAt", "isRead"]
+    },
+    "ResellerApplication": {
+      "title": "ResellerApplication",
+      "description": "Customer application requesting upgrade to Reseller role.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "userName": { "type": "string", "maxLength": 120 },
+        "email": { "type": "string", "maxLength": 160 },
+        "whatsapp": { "type": "string", "maxLength": 30 },
+        "storeName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "city": { "type": "string", "maxLength": 100 },
+        "salesChannel": { "type": "string", "maxLength": 200 },
+        "experienceNote": { "type": "string", "maxLength": 600 },
+        "status": { "type": "string", "enum": ["pending", "approved", "rejected"] },
+        "reviewedBy": { "type": "string", "maxLength": 120 },
+        "reviewedAt": { "type": "string", "maxLength": 40 },
+        "rejectReason": { "type": "string", "maxLength": 400 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "userName", "email", "storeName", "city", "salesChannel", "status", "createdAt"]
+    },
+    "Expense": {
+      "title": "Expense",
+      "description": "Sensitive operational expense record restricted strictly to Owner and Developer.",
+      "type": "object",
+      "properties": {
+        "category": { "type": "string", "enum": ["Operasional", "Pemasaran", "Kemasan & Logistik", "Gaji & Komisi", "Restock Bahan", "Lainnya"] },
+        "date": { "type": "string", "maxLength": 20 },
+        "amount": { "type": "number" },
+        "description": { "type": "string", "minLength": 1, "maxLength": 500 },
+        "receiptImage": { "type": "string", "maxLength": 350000 },
+        "createdBy": { "type": "string", "maxLength": 120 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["category", "date", "amount", "description", "createdBy", "createdAt"]
+    },
+    "Notification": {
+      "title": "Notification",
+      "description": "Targeted user or role notification.",
+      "type": "object",
+      "properties": {
+        "target": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "title": { "type": "string", "minLength": 1, "maxLength": 140 },
+        "message": { "type": "string", "maxLength": 500 },
+        "type": { "type": "string", "enum": ["order", "payment", "shipment", "chat", "reseller", "stock", "system"] },
+        "route": { "type": "string", "maxLength": 80 },
+        "isRead": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["target", "title", "message", "type", "isRead", "createdAt"]
+    },
+    "ActivityLog": {
+      "title": "ActivityLog",
+      "description": "Append-only operational audit trail readable by Owner and Developer.",
+      "type": "object",
+      "properties": {
+        "actorId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "actorName": { "type": "string", "maxLength": 120 },
+        "actorRole": { "type": "string", "enum": ["developer", "owner", "admin", "reseller", "customer"] },
+        "action": { "type": "string", "maxLength": 120 },
+        "module": { "type": "string", "maxLength": 80 },
+        "details": { "type": "string", "maxLength": 500 },
+        "timestamp": { "type": "string", "format": "date-time" }
+      },
+      "required": ["actorId", "actorName", "actorRole", "action", "module", "details", "timestamp"]
+    },
+    "LoginHistory": {
+      "title": "LoginHistory",
+      "description": "Append-only login audit records readable by Developer.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "userName": { "type": "string", "maxLength": 120 },
+        "email": { "type": "string", "maxLength": 160 },
+        "role": { "type": "string", "enum": ["developer", "owner", "admin", "reseller", "customer"] },
+        "device": { "type": "string", "maxLength": 120 },
+        "status": { "type": "string", "enum": ["Berhasil", "Gagal"] },
+        "timestamp": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "userName", "email", "role", "device", "status", "timestamp"]
+    },
+    "CmsSettings": {
+      "title": "CmsSettings",
+      "description": "Public storefront CMS configuration, payment methods, couriers, and legal policies.",
+      "type": "object",
+      "properties": {
+        "storeName": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "tagline": { "type": "string", "maxLength": 120 },
+        "heroHeading": { "type": "string", "maxLength": 120 },
+        "storeInfo": { "type": "string", "maxLength": 1000 },
+        "address": { "type": "string", "maxLength": 300 },
+        "whatsapp": { "type": "string", "maxLength": 30 },
+        "email": { "type": "string", "maxLength": 160 },
+        "instagram": { "type": "string", "maxLength": 100 },
+        "tiktok": { "type": "string", "maxLength": 100 },
+        "website": { "type": "string", "maxLength": 200 },
+        "lowStockThreshold": { "type": "number" },
+        "paymentMethods": { "type": "array" },
+        "couriers": { "type": "array" },
+        "returnPolicy": { "type": "string", "maxLength": 2000 },
+        "termsAndConditions": { "type": "string", "maxLength": 2000 },
+        "privacyPolicy": { "type": "string", "maxLength": 2000 }
+      },
+      "required": ["storeName", "heroHeading", "lowStockThreshold"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": { "schema": "User", "description": "User profiles and RBAC role assignments" },
+    "/roles/{roleId}": { "schema": "RoleConfig", "description": "RBAC permission configs" },
+    "/categories/{categoryId}": { "schema": "Category", "description": "Product categories" },
+    "/products/{productId}": { "schema": "Product", "description": "Product catalog documents" },
+    "/banners/{bannerId}": { "schema": "Banner", "description": "Hero and special promotional banners" },
+    "/carts/{userId}": { "schema": "Cart", "description": "User-scoped private shopping carts" },
+    "/wishlists/{userId}": { "schema": "Wishlist", "description": "User-scoped private wishlists" },
+    "/orders/{orderId}": { "schema": "Order", "description": "Customer and reseller orders with immutable price snapshots" },
+    "/conversations/{conversationId}": { "schema": "Conversation", "description": "Chat threads between buyers and staff" },
+    "/messages/{messageId}": { "schema": "Message", "description": "Realtime chat messages" },
+    "/reseller_applications/{appId}": { "schema": "ResellerApplication", "description": "Reseller upgrade applications" },
+    "/expenses/{expenseId}": { "schema": "Expense", "description": "Owner and Developer exclusive expense records" },
+    "/notifications/{notificationId}": { "schema": "Notification", "description": "User and role notifications" },
+    "/activity_logs/{logId}": { "schema": "ActivityLog", "description": "Append-only operational audit logs" },
+    "/login_history/{loginId}": { "schema": "LoginHistory", "description": "Append-only login history" },
+    "/settings/{settingId}": { "schema": "CmsSettings", "description": "Store CMS configuration documents" }
+  }
+}
