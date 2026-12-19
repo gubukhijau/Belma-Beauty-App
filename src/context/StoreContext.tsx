@@ -198,7 +198,13 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ childre
       const categories = catSnap.docs.map((d) => ({ id: d.id, ...(d.data() as Omit<Category, 'id'>) }));
       const products = prodSnap.docs.map((d) => ({ id: d.id, ...(d.data() as Omit<Product, 'id'>) }));
       const banners = bnrSnap.docs.map((d) => ({ id: d.id, ...(d.data() as Omit<Banner, 'id'>) }));
-      const settings = setSnap.exists() ? (setSnap.data() as CmsSettings) : DEFAULT_SETTINGS;
+      const rawSettings = setSnap.exists() ? (setSnap.data() as CmsSettings) : DEFAULT_SETTINGS;
+      const settings: CmsSettings = {
+        ...rawSettings,
+        paymentMethods: (rawSettings.paymentMethods ?? []).filter(
+          (p) => p.id !== 'pm-cod' && !/\bcod\b/i.test(p.name)
+        ),
+      };
 
       setDb((prev) => ({ ...prev, categories, products, banners, settings }));
     } catch (error) {
@@ -752,7 +758,7 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ childre
       const normalSubtotal = snapshots.reduce((s, it) => s + it.normalPriceSnapshot * it.quantity, 0);
       const discountAmount = Math.max(0, normalSubtotal - subtotal);
       const totalAmount = subtotal + courier.rate;
-      const initialStatus: OrderStatus = payment.id === 'pm-cod' ? 'Pending' : 'Menunggu Pembayaran';
+      const initialStatus: OrderStatus = 'Menunggu Pembayaran';
 
       const newOrder: Order = {
         id: orderId,
@@ -1512,9 +1518,15 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     async (settings: CmsSettings) => {
       if (!can('manage_cms')) return;
       try {
-        await setDoc(doc(firestore, 'settings', 'store'), settings);
-        setDb((prev) => ({ ...prev, settings }));
-        await writeActivityLog('Perbarui CMS', 'CMS', settings.storeName);
+        const sanitized: CmsSettings = {
+          ...settings,
+          paymentMethods: (settings.paymentMethods ?? []).filter(
+            (p) => p.id !== 'pm-cod' && !/\bcod\b/i.test(p.name)
+          ),
+        };
+        await setDoc(doc(firestore, 'settings', 'store'), sanitized);
+        setDb((prev) => ({ ...prev, settings: sanitized }));
+        await writeActivityLog('Perbarui CMS', 'CMS', sanitized.storeName);
         pushToast('success', 'Pengaturan CMS tersimpan di Firestore');
       } catch (err) {
         reportError(err, 'Gagal menyimpan pengaturan CMS');
@@ -1536,7 +1548,13 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ childre
           return { ok: false, error: 'Format JSON tidak valid.' };
         }
         const batch = writeBatch(firestore);
-        batch.set(doc(firestore, 'settings', 'store'), parsed.settings);
+        const sanitizedSettings: CmsSettings = {
+          ...parsed.settings,
+          paymentMethods: (parsed.settings.paymentMethods ?? []).filter(
+            (p) => p.id !== 'pm-cod' && !/\bcod\b/i.test(p.name)
+          ),
+        };
+        batch.set(doc(firestore, 'settings', 'store'), sanitizedSettings);
         for (const c of (parsed.categories ?? []).slice(0, 50)) {
           const { id, ...data } = c;
           batch.set(doc(firestore, 'categories', id), data);

@@ -160,14 +160,6 @@ export const DEFAULT_SETTINGS: CmsSettings = {
       instructions: 'Scan kode QRIS melalui e-wallet atau mobile banking Anda.',
       active: true,
     },
-    {
-      id: 'pm-cod',
-      name: 'Bayar di Tempat (COD)',
-      accountNumber: 'Tunai ke Kurir',
-      accountHolder: 'Area Jabodetabek & Bandung',
-      instructions: 'Siapkan pembayaran tunai sesuai total pesanan saat kurir tiba.',
-      active: true,
-    },
   ],
   couriers: [
     { id: 'cur-jne', name: 'JNE', service: 'REG', rate: 18000, etaDays: '2-3 hari', active: true },
