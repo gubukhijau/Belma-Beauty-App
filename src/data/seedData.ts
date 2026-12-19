@@ -133,7 +133,7 @@ export const DEFAULT_SETTINGS: CmsSettings = {
   email: 'halo@luminabeauty.id',
   instagram: '@luminabeauty.id',
   tiktok: '@luminabeauty.official',
-  website: 'https://luminabeauty.id',
+  website: 'https://belmabeauty.cloud',
   lowStockThreshold: 10,
   paymentMethods: [
     {

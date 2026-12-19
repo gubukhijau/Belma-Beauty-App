@@ -122,12 +122,21 @@ export function getInitials(name: string): string {
     .join('');
 }
 
-export function readFileAsDataURL(file: File, maxDimension = 720, quality = 0.72): Promise<string> {
+export function readFileAsDataURL(
+  file: File,
+  maxDimension = 720,
+  quality = 0.72,
+  preserveTransparency = false
+): Promise<string> {
   return new Promise((resolve, reject) => {
     const reader = new FileReader();
     reader.onload = () => {
       const rawUrl = String(reader.result);
       if (!file.type.startsWith('image/')) {
+        resolve(rawUrl);
+        return;
+      }
+      if (preserveTransparency && file.type === 'image/svg+xml' && rawUrl.length <= 120000) {
         resolve(rawUrl);
         return;
       }
@@ -145,6 +154,13 @@ export function readFileAsDataURL(file: File, maxDimension = 720, quality = 0.72
           return;
         }
         ctx.drawImage(img, 0, 0, width, height);
+        if (preserveTransparency && (file.type === 'image/png' || file.type === 'image/webp')) {
+          const png = canvas.toDataURL('image/png');
+          if (png.length <= 340000) {
+            resolve(png);
+            return;
+          }
+        }
         const compressed = canvas.toDataURL('image/jpeg', quality);
         resolve(compressed.length <= 340000 ? compressed : canvas.toDataURL('image/jpeg', 0.45));
       };

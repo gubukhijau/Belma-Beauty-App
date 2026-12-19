@@ -295,6 +295,7 @@ export interface CourierConfig {
 
 export interface CmsSettings {
   storeName: string;
+  logoUrl?: string;
   tagline: string;
   heroHeading: string;
   storeInfo: string;

@@ -168,17 +168,24 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) 
       <div className="mx-auto max-w-[1040px] min-h-screen md:min-h-[calc(100vh-2rem)] bg-[#FFFCF9] md:rounded-[28px] md:border md:border-[#EFE3D8] md:shadow-[0_20px_60px_-24px_rgba(53,42,37,0.12)] flex flex-col overflow-x-clip">
         {/* Clean 3-Zone Sticky Top Bar (compact <= 56px on mobile) */}
         <header className="sticky top-0 z-30 bg-[#FFFCF9]/92 backdrop-blur-md border-b border-[#EFE3D8] px-4 md:px-7 h-14 md:h-16 flex items-center justify-between gap-4 md:gap-8 pt-safe">
-          {/* Zone 1: Single-line Brand Wordmark */}
+          {/* Zone 1: Logo Only */}
           <Link
             to={isStaff ? '/dashboard' : '/'}
-            className="flex items-center gap-2.5 whitespace-nowrap shrink-0 group"
+            className="flex items-center shrink-0 group"
+            aria-label={db.settings.storeName}
+            title={db.settings.storeName}
           >
-            <span className="w-8 h-8 rounded-xl bg-[#E87932] text-[#FFFCF9] font-editorial font-bold text-base flex items-center justify-center shadow-xs">
-              L
-            </span>
-            <span className="font-editorial text-lg font-semibold tracking-tight text-[#352A25]">
-              {db.settings.storeName}
-            </span>
+            {db.settings.logoUrl ? (
+              <img
+                src={db.settings.logoUrl}
+                alt={db.settings.storeName}
+                className="h-9 md:h-10 max-w-[160px] w-auto object-contain"
+              />
+            ) : (
+              <span className="w-9 h-9 rounded-xl bg-[#E87932] text-[#FFFCF9] font-editorial font-bold text-lg flex items-center justify-center shadow-xs">
+                {(db.settings.storeName || 'L').slice(0, 1).toUpperCase()}
+              </span>
+            )}
           </Link>
 
           {/* Zone 2: Clean Single-Line Nav Links (Tablet & Desktop) */}

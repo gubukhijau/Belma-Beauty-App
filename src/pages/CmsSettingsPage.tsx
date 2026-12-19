@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Trash2, Plus, Upload } from 'lucide-react';
 import { useStore } from '../context/StoreContext';
 import { Banner, CmsSettings } from '../types/commerce';
@@ -10,6 +10,10 @@ export const CmsSettingsPage: React.FC = () => {
   const [tab, setTab] = useState<'store' | 'banners' | 'payments' | 'policies'>('store');
   const [settings, setSettings] = useState<CmsSettings>(db.settings);
 
+  useEffect(() => {
+    setSettings(db.settings);
+  }, [db.settings]);
+
   // Banner creation form
   const [bTitle, setBTitle] = useState('');
   const [bSubtitle, setBSubtitle] = useState('');
@@ -20,7 +24,15 @@ export const CmsSettingsPage: React.FC = () => {
 
   const handleSaveSettings = (e: React.FormEvent) => {
     e.preventDefault();
-    updateCmsSettings(settings);
+    updateCmsSettings({ ...settings, logoUrl: settings.logoUrl ?? '' });
+  };
+
+  const handleLogoUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const f = e.target.files?.[0];
+    if (!f) return;
+    const url = await readFileAsDataURL(f, 480, 0.85, true);
+    setSettings((prev) => ({ ...prev, logoUrl: url }));
+    e.target.value = '';
   };
 
   const handleBannerImgUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -88,8 +100,50 @@ export const CmsSettingsPage: React.FC = () => {
       {tab === 'store' && (
         <form
           onSubmit={handleSaveSettings}
-          className="rounded-3xl bg-[#FFF8F2] border border-[#EFE3D8] p-5 md:p-6 space-y-4"
+          className="rounded-3xl bg-[#FFF8F2] border border-[#EFE3D8] p-5 md:p-6 space-y-5"
         >
+          {/* Logo Header Upload */}
+          <div className="rounded-2xl bg-[#FFFCF9] border border-[#EFE3D8] p-4 flex flex-col sm:flex-row sm:items-center gap-4">
+            <div className="h-16 min-w-[140px] max-w-[220px] px-4 rounded-xl bg-[#FFF8F2] border border-dashed border-[#E7D6C8] flex items-center justify-center shrink-0">
+              {settings.logoUrl ? (
+                <img
+                  src={settings.logoUrl}
+                  alt={settings.storeName}
+                  className="max-h-12 max-w-[180px] w-auto object-contain"
+                />
+              ) : (
+                <span className="w-10 h-10 rounded-xl bg-[#E87932] text-[#FFFCF9] font-editorial font-bold text-lg flex items-center justify-center">
+                  {(settings.storeName || 'L').slice(0, 1).toUpperCase()}
+                </span>
+              )}
+            </div>
+            <div className="flex-1 space-y-2">
+              <div>
+                <p className="text-sm font-semibold text-[#352A25]">Logo Header</p>
+                <p className="text-xs text-[#7C6A60]">
+                  Ditampilkan di header aplikasi tanpa teks nama toko. Disarankan PNG/SVG transparan (tinggi proporsional).
+                </p>
+              </div>
+              <div className="flex flex-wrap items-center gap-2">
+                <label className="inline-flex items-center gap-2 min-h-[38px] px-3.5 rounded-xl bg-[#FFF8F2] border border-[#E7D6C8] text-xs font-semibold text-[#352A25] cursor-pointer hover:bg-[#F8E5D9] transition">
+                  <Upload className="w-3.5 h-3.5 text-[#E87932]" />
+                  <span>{settings.logoUrl ? 'Ganti Logo' : 'Unggah Logo'}</span>
+                  <input type="file" accept="image/png,image/jpeg,image/webp,image/svg+xml" onChange={handleLogoUpload} className="hidden" />
+                </label>
+                {settings.logoUrl && (
+                  <button
+                    type="button"
+                    onClick={() => setSettings((prev) => ({ ...prev, logoUrl: '' }))}
+                    className="inline-flex items-center gap-1.5 min-h-[38px] px-3 rounded-xl text-xs font-medium text-[#C53D3D] hover:bg-[#FDECEC] transition"
+                  >
+                    <Trash2 className="w-3.5 h-3.5" />
+                    <span>Hapus Logo</span>
+                  </button>
+                )}
+              </div>
+            </div>
+          </div>
+
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
               <label className="block text-xs font-medium text-[#5A4941] mb-1">Nama Toko</label>
