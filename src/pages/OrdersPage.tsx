@@ -8,9 +8,11 @@ import {
   Truck,
   ChevronDown,
   ChevronUp,
+  Copy,
+  Send,
 } from 'lucide-react';
 import { useStore } from '../context/StoreContext';
-import { Order, OrderStatus } from '../types/commerce';
+import { Order, OrderStatus, ShippingStatus } from '../types/commerce';
 import {
   formatDateTime,
   formatIDR,
@@ -39,6 +41,8 @@ export const OrdersPage: React.FC = () => {
     submitPaymentProof,
     confirmOrderPayment,
     updateOrderStatus,
+    updateShipment,
+    pushToast,
   } = useStore();
 
   const isStaff = can('manage_orders');
@@ -47,6 +51,14 @@ export const OrdersPage: React.FC = () => {
   const [expandedId, setExpandedId] = useState<string | null>(null);
   const [cancelOrderId, setCancelOrderId] = useState<string | null>(null);
   const [cancelReason, setCancelReason] = useState('');
+
+  // Inline manual resi input for Admin/Staff
+  const [resiOrderId, setResiOrderId] = useState<string | null>(null);
+  const [resiCourier, setResiCourier] = useState('');
+  const [resiNumber, setResiNumber] = useState('');
+  const [resiStatus, setResiStatus] = useState<ShippingStatus>('Dijemput Kurir');
+  const [resiNote, setResiNote] = useState('');
+  const [savingResi, setSavingResi] = useState(false);
 
   // Strict RBAC isolation: Customer & Reseller can ONLY view their own orders
   const scopedOrders = useMemo(() => {
@@ -71,6 +83,36 @@ export const OrdersPage: React.FC = () => {
     updateOrderStatus(order.id, 'Dibatalkan', undefined, cancelReason.trim());
     setCancelOrderId(null);
     setCancelReason('');
+  };
+
+  const openResiEditor = (order: Order) => {
+    setResiOrderId(order.id);
+    setResiCourier(order.courierName || db.settings.couriers[0]?.name || 'JNE');
+    setResiNumber(order.trackingNumber ?? '');
+    setResiStatus(order.shippingStatus === 'Belum Dikirim' ? 'Dijemput Kurir' : order.shippingStatus);
+    setResiNote('');
+  };
+
+  const handleSaveResi = async (order: Order, e: React.FormEvent) => {
+    e.preventDefault();
+    if (!resiNumber.trim()) return;
+    setSavingResi(true);
+    try {
+      await updateShipment(order.id, resiCourier, resiNumber.trim(), resiStatus, resiNote.trim());
+      setResiOrderId(null);
+      setResiNote('');
+    } finally {
+      setSavingResi(false);
+    }
+  };
+
+  const handleCopyResi = async (trackingNumber: string) => {
+    try {
+      await navigator.clipboard.writeText(trackingNumber);
+      pushToast('success', 'Nomor resi disalin', trackingNumber);
+    } catch {
+      pushToast('info', 'Nomor resi', trackingNumber);
+    }
   };
 
   return (
@@ -275,11 +317,30 @@ export const OrdersPage: React.FC = () => {
                           {order.address.street}, Kec. {order.address.district}, {order.address.city}, {order.address.province} {order.address.postalCode}
                         </p>
                         {order.notes && <p className="text-[#7C6A60] italic">Catatan: {order.notes}</p>}
-                        {order.trackingNumber && (
-                          <p className="pt-1 font-mono font-semibold text-[#E87932]">
-                            Resi: {order.trackingNumber} ({order.shippingStatus})
+                        {order.trackingNumber ? (
+                          <div className="mt-2 p-2.5 rounded-xl bg-[#FFFCF9] border border-[#E7D6C8] flex items-center justify-between gap-2">
+                            <div className="min-w-0">
+                              <p className="text-[11px] text-[#7C6A60]">
+                                Nomor Resi · {order.courierName} ({order.shippingStatus})
+                              </p>
+                              <p className="font-mono text-sm font-bold text-[#E87932] truncate">
+                                {order.trackingNumber}
+                              </p>
+                            </div>
+                            <button
+                              type="button"
+                              onClick={() => handleCopyResi(order.trackingNumber!)}
+                              className="min-h-[34px] px-2.5 rounded-lg bg-[#FFF8F2] border border-[#E7D6C8] text-[11px] font-semibold text-[#352A25] inline-flex items-center gap-1 shrink-0 hover:bg-[#F8E5D9]"
+                            >
+                              <Copy className="w-3.5 h-3.5" />
+                              <span>Salin</span>
+                            </button>
+                          </div>
+                        ) : order.status === 'Dikirim' ? (
+                          <p className="pt-1 text-[11px] text-[#7C6A60]">
+                            Paket sedang dikirim. Nomor resi akan segera diinput Admin.
                           </p>
-                        )}
+                        ) : null}
                       </div>
 
                       <div className="p-3.5 rounded-2xl bg-[#FFF8F2] border border-[#EFE3D8] space-y-2">
@@ -324,9 +385,13 @@ export const OrdersPage: React.FC = () => {
 
                           <select
                             value={order.status}
-                            onChange={(e) =>
-                              updateOrderStatus(order.id, e.target.value as OrderStatus)
-                            }
+                            onChange={(e) => {
+                              const nextSt = e.target.value as OrderStatus;
+                              updateOrderStatus(order.id, nextSt);
+                              if (nextSt === 'Dikirim') {
+                                openResiEditor(order);
+                              }
+                            }}
                             className="min-h-[40px] px-3 rounded-xl bg-[#FFF8F2] border border-[#E7D6C8] text-xs font-medium text-[#352A25]"
                           >
                             {ALL_STATUSES.filter((s) => s !== 'Dibatalkan').map((st) => (
@@ -335,6 +400,15 @@ export const OrdersPage: React.FC = () => {
                               </option>
                             ))}
                           </select>
+
+                          <button
+                            type="button"
+                            onClick={() => (resiOrderId === order.id ? setResiOrderId(null) : openResiEditor(order))}
+                            className="min-h-[40px] px-3.5 rounded-xl bg-[#352A25] text-[#FFFCF9] text-xs font-semibold inline-flex items-center gap-1.5"
+                          >
+                            <Truck className="w-4 h-4" />
+                            <span>{order.trackingNumber ? 'Ubah Resi' : 'Input Resi Manual'}</span>
+                          </button>
 
                           <button
                             type="button"
@@ -367,6 +441,85 @@ export const OrdersPage: React.FC = () => {
                         </button>
                       )}
                     </div>
+
+                    {/* Inline Manual Resi Input Form for Admin/Staff */}
+                    {isStaff && resiOrderId === order.id && (
+                      <form
+                        onSubmit={(e) => handleSaveResi(order, e)}
+                        className="p-4 rounded-2xl bg-[#FFF8F2] border border-[#E87932] space-y-3"
+                      >
+                        <div className="flex items-center justify-between">
+                          <p className="text-xs font-semibold text-[#352A25] inline-flex items-center gap-1.5">
+                            <Truck className="w-4 h-4 text-[#E87932]" />
+                            <span>Input Resi Manual — {order.orderNumber}</span>
+                          </p>
+                          <button
+                            type="button"
+                            onClick={() => setResiOrderId(null)}
+                            className="text-xs text-[#7C6A60] hover:text-[#352A25]"
+                          >
+                            Tutup
+                          </button>
+                        </div>
+                        <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                          <div>
+                            <label className="block text-[11px] font-medium text-[#5A4941] mb-1">Ekspedisi</label>
+                            <input
+                              type="text"
+                              list={`couriers-${order.id}`}
+                              value={resiCourier}
+                              onChange={(e) => setResiCourier(e.target.value)}
+                              placeholder="JNE / J&T / SiCepat"
+                              className="w-full min-h-[40px] px-3 rounded-xl bg-[#FFFCF9] border border-[#E7D6C8] text-xs"
+                              required
+                            />
+                            <datalist id={`couriers-${order.id}`}>
+                              {db.settings.couriers.map((c) => (
+                                <option key={c.id} value={c.name} />
+                              ))}
+                            </datalist>
+                          </div>
+                          <div>
+                            <label className="block text-[11px] font-medium text-[#5A4941] mb-1">Nomor Resi *</label>
+                            <input
+                              type="text"
+                              value={resiNumber}
+                              onChange={(e) => setResiNumber(e.target.value)}
+                              placeholder="Contoh: JP1234567890"
+                              className="w-full min-h-[40px] px-3 rounded-xl bg-[#FFFCF9] border border-[#E7D6C8] text-xs font-mono"
+                              required
+                            />
+                          </div>
+                          <div>
+                            <label className="block text-[11px] font-medium text-[#5A4941] mb-1">Status Pengiriman</label>
+                            <select
+                              value={resiStatus}
+                              onChange={(e) => setResiStatus(e.target.value as ShippingStatus)}
+                              className="w-full min-h-[40px] px-3 rounded-xl bg-[#FFFCF9] border border-[#E7D6C8] text-xs"
+                            >
+                              <option value="Dijemput Kurir">Dijemput Kurir</option>
+                              <option value="Dalam Perjalanan">Dalam Perjalanan</option>
+                              <option value="Tiba di Tujuan">Tiba di Tujuan</option>
+                            </select>
+                          </div>
+                        </div>
+                        <input
+                          type="text"
+                          value={resiNote}
+                          onChange={(e) => setResiNote(e.target.value)}
+                          placeholder="Catatan pengiriman (opsional, mis. paket diserahkan ke gerai J&T)"
+                          className="w-full min-h-[40px] px-3 rounded-xl bg-[#FFFCF9] border border-[#E7D6C8] text-xs"
+                        />
+                        <button
+                          type="submit"
+                          disabled={savingResi}
+                          className="min-h-[40px] px-4 rounded-xl bg-[#E87932] text-white text-xs font-semibold inline-flex items-center gap-1.5 hover:bg-[#CC6322] disabled:opacity-60"
+                        >
+                          <Send className="w-3.5 h-3.5" />
+                          <span>{savingResi ? 'Menyimpan...' : 'Simpan Resi & Beri Tahu Pelanggan'}</span>
+                        </button>
+                      </form>
+                    )}
 
                     {/* Cancel Reason Form */}
                     {cancelOrderId === order.id && (

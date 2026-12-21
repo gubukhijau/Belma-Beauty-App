@@ -1076,6 +1076,9 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ childre
         isNewest: payload.isNewest,
         rating: existing?.rating ?? 5.0,
         soldCount: existing?.soldCount ?? 0,
+        whatsappUrl: payload.whatsappUrl ?? '',
+        tiktokShopUrl: payload.tiktokShopUrl ?? '',
+        shopeeUrl: payload.shopeeUrl ?? '',
         createdAt: existing?.createdAt ?? new Date().toISOString(),
       });
       try {

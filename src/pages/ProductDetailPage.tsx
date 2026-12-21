@@ -5,6 +5,38 @@ import { useStore } from '../context/StoreContext';
 import { SafeImage } from '../components/SafeImage';
 import { formatIDR, getEffectivePrice } from '../utils/format';
 
+function getSafeExternalUrl(raw?: string): string | null {
+  if (!raw) return null;
+  const trimmed = raw.trim();
+  if (/^https?:\/\//i.test(trimmed)) return trimmed;
+  return null;
+}
+
+function buildWhatsappFallback(phone: string, productName: string, qty: number, total: number): string {
+  const digits = phone.replace(/[^\d]/g, '');
+  const normalized = digits.startsWith('0') ? `62${digits.slice(1)}` : digits;
+  const message = `Halo, saya ingin pesan *${productName}* (${qty}x) total ${formatIDR(total)}. Mohon info ketersediaan stok ya.`;
+  return normalized ? `https://wa.me/${normalized}?text=${encodeURIComponent(message)}` : '';
+}
+
+const WhatsAppIcon: React.FC<{ className?: string }> = ({ className = 'w-4 h-4' }) => (
+  <svg viewBox="0 0 24 24" fill="currentColor" className={className} aria-hidden="true">
+    <path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2 22l5.25-1.38c1.45.79 3.08 1.21 4.79 1.21 5.46 0 9.91-4.45 9.91-9.91S17.5 2 12.04 2zm5.79 14.01c-.24.68-1.41 1.3-1.95 1.38-.5.08-1.13.11-1.82-.11-.42-.13-.96-.31-1.65-.61-2.9-1.25-4.79-4.18-4.94-4.37-.14-.19-1.18-1.57-1.18-3 0-1.42.75-2.12 1.01-2.41.27-.29.58-.36.77-.36h.55c.18 0 .42-.07.65.49.24.58.82 2 .89 2.15.07.14.12.31.02.5-.09.19-.14.31-.29.48-.14.17-.3.38-.43.51-.14.14-.29.3-.13.58.17.29.75 1.24 1.61 2 1.11.99 2.04 1.3 2.33 1.44.29.14.46.12.63-.07.17-.19.72-.84.91-1.13.19-.29.39-.24.65-.14.27.1 1.68.79 1.97.94.29.14.48.22.55.34.07.12.07.7-.17 1.38z" />
+  </svg>
+);
+
+const TikTokIcon: React.FC<{ className?: string }> = ({ className = 'w-4 h-4' }) => (
+  <svg viewBox="0 0 24 24" fill="currentColor" className={className} aria-hidden="true">
+    <path d="M19.59 6.69a4.83 4.83 0 0 1-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 0 1-2.88 2.5 2.89 2.89 0 0 1-2.89-2.89 2.89 2.89 0 0 1 2.89-2.89c.34 0 .66.06.96.16V8.94a6.33 6.33 0 0 0-.96-.08A6.34 6.34 0 0 0 3.15 15.2a6.34 6.34 0 0 0 6.34 6.34 6.34 6.34 0 0 0 6.34-6.34V8.87a8.18 8.18 0 0 0 4.76 1.52V6.94a4.84 4.84 0 0 1-1-.25z" />
+  </svg>
+);
+
+const ShopeeIcon: React.FC<{ className?: string }> = ({ className = 'w-4 h-4' }) => (
+  <svg viewBox="0 0 24 24" fill="currentColor" className={className} aria-hidden="true">
+    <path d="M19.5 7.5h-3.09a4.5 4.5 0 0 0-8.82 0H4.5a1 1 0 0 0-1 .93l-.85 11.5A2 2 0 0 0 4.65 22h14.7a2 2 0 0 0 2-2.07l-.85-11.5a1 1 0 0 0-1-.93zM12 4.5a2.99 2.99 0 0 1 2.9 3H9.1a2.99 2.99 0 0 1 2.9-3zm.14 13.78c-1.85 0-3.16-.75-3.68-1.92l1.25-.66c.42.82 1.25 1.32 2.45 1.32 1.13 0 1.88-.47 1.88-1.22 0-.65-.49-1.01-1.69-1.26l-.96-.2c-1.74-.35-2.63-1.11-2.63-2.37 0-1.45 1.29-2.46 3.16-2.46 1.62 0 2.79.66 3.31 1.67l-1.23.65c-.38-.66-1.09-1.07-2.08-1.07-1.02 0-1.67.44-1.67 1.11 0 .6.44.93 1.54 1.16l.97.2c1.89.38 2.78 1.15 2.78 2.47 0 1.56-1.36 2.59-3.4 2.59z" />
+  </svg>
+);
+
 export const ProductDetailPage: React.FC = () => {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
@@ -38,6 +70,12 @@ export const ProductDetailPage: React.FC = () => {
     addToCart(product.id, qty);
     navigate('/cart');
   };
+
+  const whatsappHref =
+    getSafeExternalUrl(product.whatsappUrl) ||
+    buildWhatsappFallback(db.settings.whatsapp, product.name, qty, pricing.price * qty);
+  const tiktokHref = getSafeExternalUrl(product.tiktokShopUrl);
+  const shopeeHref = getSafeExternalUrl(product.shopeeUrl);
 
   return (
     <div className="space-y-7">
@@ -164,6 +202,78 @@ export const ProductDetailPage: React.FC = () => {
               >
                 Beli Sekarang · {formatIDR(pricing.price * qty)}
               </button>
+            </div>
+
+            {/* 3 External Channel Order CTAs: WhatsApp, TikTok Shop, Shopee */}
+            <div className="pt-2 space-y-2">
+              <p className="text-[11px] font-medium text-[#7C6A60]">Atau pesan langsung melalui:</p>
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                {whatsappHref ? (
+                  <a
+                    href={whatsappHref}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="min-h-[44px] px-3.5 rounded-xl bg-[#1F8A4C] text-white text-xs font-semibold inline-flex items-center justify-center gap-2 hover:bg-[#19733F] transition"
+                  >
+                    <WhatsAppIcon className="w-4 h-4 shrink-0" />
+                    <span className="truncate">Order via WhatsApp</span>
+                  </a>
+                ) : (
+                  <button
+                    type="button"
+                    disabled
+                    title="Nomor/link WhatsApp belum diatur"
+                    className="min-h-[44px] px-3.5 rounded-xl bg-[#1F8A4C]/50 text-white text-xs font-semibold inline-flex items-center justify-center gap-2 cursor-not-allowed"
+                  >
+                    <WhatsAppIcon className="w-4 h-4 shrink-0" />
+                    <span className="truncate">Order via WhatsApp</span>
+                  </button>
+                )}
+
+                {tiktokHref ? (
+                  <a
+                    href={tiktokHref}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="min-h-[44px] px-3.5 rounded-xl bg-[#171717] text-white text-xs font-semibold inline-flex items-center justify-center gap-2 hover:bg-[#2E2E2E] transition"
+                  >
+                    <TikTokIcon className="w-4 h-4 shrink-0" />
+                    <span className="truncate">TikTok Shop</span>
+                  </a>
+                ) : (
+                  <button
+                    type="button"
+                    disabled
+                    title="Link TikTok Shop belum diatur di Manajemen Produk"
+                    className="min-h-[44px] px-3.5 rounded-xl bg-[#171717]/40 text-white text-xs font-semibold inline-flex items-center justify-center gap-2 cursor-not-allowed"
+                  >
+                    <TikTokIcon className="w-4 h-4 shrink-0" />
+                    <span className="truncate">TikTok Shop</span>
+                  </button>
+                )}
+
+                {shopeeHref ? (
+                  <a
+                    href={shopeeHref}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="min-h-[44px] px-3.5 rounded-xl bg-[#EE4D2D] text-white text-xs font-semibold inline-flex items-center justify-center gap-2 hover:bg-[#D63F22] transition"
+                  >
+                    <ShopeeIcon className="w-4 h-4 shrink-0" />
+                    <span className="truncate">Shopee</span>
+                  </a>
+                ) : (
+                  <button
+                    type="button"
+                    disabled
+                    title="Link Shopee belum diatur di Manajemen Produk"
+                    className="min-h-[44px] px-3.5 rounded-xl bg-[#EE4D2D]/45 text-white text-xs font-semibold inline-flex items-center justify-center gap-2 cursor-not-allowed"
+                  >
+                    <ShopeeIcon className="w-4 h-4 shrink-0" />
+                    <span className="truncate">Shopee</span>
+                  </button>
+                )}
+              </div>
             </div>
 
             <div className="flex items-center gap-3 pt-1">

@@ -29,6 +29,9 @@ export const ProductsManagementPage: React.FC = () => {
   const [status, setStatus] = useState<'active' | 'inactive'>('active');
   const [isFeatured, setIsFeatured] = useState(true);
   const [isNewest, setIsNewest] = useState(true);
+  const [whatsappUrl, setWhatsappUrl] = useState('');
+  const [tiktokShopUrl, setTiktokShopUrl] = useState('');
+  const [shopeeUrl, setShopeeUrl] = useState('');
 
   // Category Form State
   const [catEditId, setCatEditId] = useState<string | undefined>(undefined);
@@ -55,6 +58,9 @@ export const ProductsManagementPage: React.FC = () => {
     setStatus('active');
     setIsFeatured(false);
     setIsNewest(true);
+    setWhatsappUrl('');
+    setTiktokShopUrl('');
+    setShopeeUrl('');
     setModalOpen(true);
   };
 
@@ -75,6 +81,9 @@ export const ProductsManagementPage: React.FC = () => {
     setStatus(p.status);
     setIsFeatured(p.isFeatured);
     setIsNewest(p.isNewest);
+    setWhatsappUrl(p.whatsappUrl ?? '');
+    setTiktokShopUrl(p.tiktokShopUrl ?? '');
+    setShopeeUrl(p.shopeeUrl ?? '');
     setModalOpen(true);
   };
 
@@ -111,6 +120,9 @@ export const ProductsManagementPage: React.FC = () => {
       status,
       isFeatured,
       isNewest,
+      whatsappUrl: whatsappUrl.trim(),
+      tiktokShopUrl: tiktokShopUrl.trim(),
+      shopeeUrl: shopeeUrl.trim(),
     });
     setModalOpen(false);
   };
@@ -582,6 +594,50 @@ export const ProductsManagementPage: React.FC = () => {
                   ))}
                 </div>
               )}
+            </div>
+
+            {/* Tautan Order Eksternal (CTA Buttons) */}
+            <div className="rounded-2xl bg-[#FFF8F2] border border-[#EFE3D8] p-4 space-y-3">
+              <div>
+                <p className="text-xs font-semibold text-[#352A25]">Link Order Eksternal (Tombol CTA Produk)</p>
+                <p className="text-[11px] text-[#7C6A60] mt-0.5">
+                  Opsional. Jika link WhatsApp dikosongkan, tombol otomatis mengarah ke nomor WhatsApp toko di pengaturan CMS.
+                </p>
+              </div>
+              <div className="grid grid-cols-1 gap-2.5">
+                <div>
+                  <label className="block text-[11px] font-medium text-[#5A4941] mb-1">Link Order WhatsApp</label>
+                  <input
+                    type="url"
+                    value={whatsappUrl}
+                    onChange={(e) => setWhatsappUrl(e.target.value)}
+                    placeholder="https://wa.me/62812xxxxxxxx?text=..."
+                    className="w-full min-h-[40px] px-3 rounded-xl bg-[#FFFCF9] border border-[#E7D6C8] text-xs"
+                  />
+                </div>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                  <div>
+                    <label className="block text-[11px] font-medium text-[#5A4941] mb-1">Link TikTok Shop</label>
+                    <input
+                      type="url"
+                      value={tiktokShopUrl}
+                      onChange={(e) => setTiktokShopUrl(e.target.value)}
+                      placeholder="https://vt.tiktok.com/..."
+                      className="w-full min-h-[40px] px-3 rounded-xl bg-[#FFFCF9] border border-[#E7D6C8] text-xs"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-[11px] font-medium text-[#5A4941] mb-1">Link Shopee</label>
+                    <input
+                      type="url"
+                      value={shopeeUrl}
+                      onChange={(e) => setShopeeUrl(e.target.value)}
+                      placeholder="https://shopee.co.id/..."
+                      className="w-full min-h-[40px] px-3 rounded-xl bg-[#FFFCF9] border border-[#E7D6C8] text-xs"
+                    />
+                  </div>
+                </div>
+              </div>
             </div>
 
             <div className="flex flex-wrap items-center gap-4 pt-1 text-xs">

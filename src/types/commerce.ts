@@ -98,6 +98,9 @@ export interface Product {
   isNewest: boolean;
   rating: number;
   soldCount: number;
+  whatsappUrl?: string;
+  tiktokShopUrl?: string;
+  shopeeUrl?: string;
   createdAt: string;
 }
 

@@ -114,7 +114,8 @@ service cloud.firestore {
         && data.keys().hasOnly([
           'sku', 'name', 'categoryId', 'description', 'keyIngredients', 'volume',
           'images', 'normalPrice', 'resellerPrice', 'discountPrice', 'costPrice',
-          'stock', 'status', 'isFeatured', 'isNewest', 'rating', 'soldCount', 'createdAt'
+          'stock', 'status', 'isFeatured', 'isNewest', 'rating', 'soldCount',
+          'whatsappUrl', 'tiktokShopUrl', 'shopeeUrl', 'createdAt'
         ])
         && data.sku is string && data.sku.size() >= 1 && data.sku.size() <= 40
         && data.name is string && data.name.size() >= 1 && data.name.size() <= 160
@@ -122,6 +123,9 @@ service cloud.firestore {
         && isValidStr(data, 'description', 2000)
         && isValidStr(data, 'keyIngredients', 400)
         && isValidStr(data, 'volume', 60)
+        && isValidStr(data, 'whatsappUrl', 500)
+        && isValidStr(data, 'tiktokShopUrl', 500)
+        && isValidStr(data, 'shopeeUrl', 500)
         && (!('images' in data) || (data.images is list && data.images.size() <= 6 && (data.images.size() == 0 || data.images[0] is string)))
         && data.normalPrice is number && data.normalPrice >= 0
         && data.resellerPrice is number && data.resellerPrice >= 0
